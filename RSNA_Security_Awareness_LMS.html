@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RSNA Security Awareness Training</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rs-red:       #C0151F;
+    --rs-red-dark:  #8f0f17;
+    --rs-red-light: #fdf2f3;
+    --rs-red-mid:   #f5c6c8;
+    --gray-900:     #1c1c1e;
+    --gray-800:     #2c2c2e;
+    --gray-700:     #3a3a3c;
+    --gray-500:     #636366;
+    --gray-300:     #c7c7cc;
+    --gray-100:     #f2f2f7;
+    --gray-50:      #f8f8fa;
+    --success:      #1a7f4e;
+    --success-bg:   #d1f0e0;
+    --danger:       #c0151f;
+    --danger-bg:    #fde8e9;
+    --warn:         #b45309;
+    --warn-bg:      #fef3c7;
+    --white:        #ffffff;
+    --border:       #e5e5ea;
+    --sidebar-w:    272px;
+    --text:         #1c1c1e;
+    --muted:        #636366;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Figtree', sans-serif; background: var(--gray-50); color: var(--text); min-height: 100vh; }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: var(--gray-900);
+    color: white;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px; height: 58px;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    border-bottom: 3px solid var(--rs-red);
+  }
+  .topbar-brand { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo {
+    width: 34px; height: 34px; background: var(--rs-red);
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 17px; color: white; font-weight: 700;
+  }
+  .topbar-name { font-size: 15px; font-weight: 700; letter-spacing: 0.01em; }
+  .topbar-sub  { font-size: 11px; color: rgba(255,255,255,0.45); letter-spacing: 0.06em; text-transform: uppercase; }
+  .topbar-right { display: flex; align-items: center; gap: 20px; }
+  .top-prog-wrap { display: flex; align-items: center; gap: 10px; }
+  .top-prog-label { font-size: 12px; color: rgba(255,255,255,0.55); }
+  .top-prog-bar { width: 140px; height: 5px; background: rgba(255,255,255,0.15); border-radius: 10px; overflow: hidden; }
+  .top-prog-fill { height: 100%; background: var(--rs-red); border-radius: 10px; transition: width 0.5s ease; }
+  .top-prog-pct { font-size: 13px; font-weight: 600; color: white; }
+
+  /* ── SHELL ── */
+  .shell { display: flex; padding-top: 58px; min-height: 100vh; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w); background: var(--white);
+    border-right: 1px solid var(--border);
+    position: fixed; top: 58px; bottom: 0; overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .sidebar-head {
+    padding: 18px 20px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-head-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .sidebar-overall {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .sidebar-overall span { font-size: 12px; color: var(--muted); }
+  .sidebar-overall strong { font-size: 12px; color: var(--rs-red); }
+  .sidebar-bar { height: 4px; background: var(--gray-100); border-radius: 10px; overflow: hidden; }
+  .sidebar-bar-fill { height: 100%; background: var(--rs-red); border-radius: 10px; transition: width 0.4s; }
+  .nav-group-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--gray-300);
+    padding: 16px 20px 5px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 9px 20px; cursor: pointer;
+    transition: background 0.12s;
+    border-left: 3px solid transparent;
+    position: relative;
+  }
+  .nav-item:hover:not(.locked) { background: var(--gray-50); }
+  .nav-item.active { background: var(--rs-red-light); border-left-color: var(--rs-red); }
+  .nav-item.active .nav-label { color: var(--rs-red); font-weight: 600; }
+  .nav-item.locked { opacity: 0.45; cursor: not-allowed; }
+  .nav-item.completed .nav-icon { background: var(--success); color: white; border-color: var(--success); }
+  .nav-icon {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--gray-50); border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; flex-shrink: 0; transition: all 0.2s; font-weight: 600; color: var(--muted);
+  }
+  .nav-label    { font-size: 13px; color: var(--text); line-height: 1.3; }
+  .nav-sublabel { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  /* sub-step items inside a module */
+  .nav-substep {
+    display: flex; align-items: center; gap: 9px;
+    padding: 6px 20px 6px 38px; cursor: pointer;
+    font-size: 12px; color: var(--muted); transition: all 0.12s;
+    border-left: 3px solid transparent;
+  }
+  .nav-substep:hover:not(.locked) { background: var(--gray-50); color: var(--text); }
+  .nav-substep.active { color: var(--rs-red); font-weight: 600; background: var(--rs-red-light); border-left-color: var(--rs-red); }
+  .nav-substep.substep-done { color: var(--success); }
+  .nav-substep.locked { opacity: 0.4; cursor: not-allowed; }
+  .substep-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+  .nav-substep.active .substep-dot { background: var(--rs-red); }
+  .nav-substep.substep-done .substep-dot { background: var(--success); }
+
+  /* ── MAIN ── */
+  .main { margin-left: var(--sidebar-w); flex: 1; padding: 36px 52px 60px; max-width: 880px; }
+
+  /* ── WELCOME ── */
+  .welcome { animation: fadeUp 0.4s ease; }
+  .welcome-hero {
+    background: var(--gray-900);
+    border-radius: 14px; padding: 44px 48px; color: white; margin-bottom: 28px;
+    position: relative; overflow: hidden;
+    border-top: 5px solid var(--rs-red);
+  }
+  .welcome-hero::after {
+    content: ''; position: absolute; right: -30px; top: -30px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(192,21,31,0.2) 0%, transparent 70%);
+  }
+  .welcome-eyebrow {
+    display: inline-block; background: var(--rs-red);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 12px; border-radius: 20px; margin-bottom: 16px; color: white;
+  }
+  .welcome-hero h1 { font-family: 'Playfair Display', serif; font-size: 32px; line-height: 1.2; margin-bottom: 10px; }
+  .welcome-hero p { font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.75; max-width: 500px; }
+  .welcome-meta { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 28px; }
+  .meta-card {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .meta-card .mv { font-size: 24px; font-weight: 700; color: var(--rs-red); }
+  .meta-card .ml { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 2px; }
+  .form-row { margin-bottom: 18px; }
+  .form-row label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--gray-800); }
+  .form-row input {
+    width: 100%; max-width: 360px; padding: 10px 14px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 14px; font-family: 'Figtree', sans-serif;
+    outline: none; transition: border-color 0.15s; color: var(--text);
+  }
+  .form-row input:focus { border-color: var(--rs-red); }
+  .policy-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+  .policy-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px; border-left: 4px solid var(--rs-red);
+  }
+  .policy-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 5px; color: var(--gray-900); }
+  .policy-card p  { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .start-btn {
+    background: var(--rs-red); color: white; border: none;
+    padding: 13px 34px; border-radius: 9px; font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.18s; font-family: 'Figtree', sans-serif;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .start-btn:hover { background: var(--rs-red-dark); transform: translateY(-1px); box-shadow: 0 4px 18px rgba(192,21,31,0.32); }
+
+  /* ── MODULE PAGE ── */
+  .module-page { animation: fadeUp 0.35s ease; }
+  .module-breadcrumb {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--muted); margin-bottom: 20px;
+  }
+  .module-breadcrumb .bc-mod { font-weight: 600; color: var(--rs-red); }
+  .module-breadcrumb .bc-sep { color: var(--gray-300); }
+
+  /* step header */
+  .step-header { margin-bottom: 24px; }
+  .step-eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--rs-red-light); color: var(--rs-red);
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+    padding: 4px 10px; border-radius: 20px; margin-bottom: 10px;
+  }
+  .step-header h2 { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--gray-900); margin-bottom: 8px; }
+  .step-objective {
+    font-size: 14px; color: var(--muted); line-height: 1.7;
+    background: var(--gray-50); border-left: 3px solid var(--rs-red);
+    padding: 11px 16px; border-radius: 0 8px 8px 0;
+  }
+
+  /* content blocks */
+  .content-block { margin-bottom: 0; }
+  .key-points { list-style: none; }
+  .key-points li {
+    display: flex; align-items: flex-start; gap: 11px;
+    padding: 11px 0; border-bottom: 1px solid var(--border);
+    font-size: 14px; line-height: 1.65;
+  }
+  .key-points li:last-child { border-bottom: none; }
+  .kp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rs-red); flex-shrink: 0; margin-top: 7px; }
+
+  /* callout */
+  .callout {
+    background: var(--gray-900); color: white;
+    border-radius: 12px; padding: 22px 26px;
+    border-left: 5px solid var(--rs-red);
+  }
+  .callout h4 { font-size: 12px; font-weight: 700; color: var(--rs-red); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.07em; }
+  .callout ul { list-style: none; }
+  .callout ul li { font-size: 13px; color: rgba(255,255,255,0.82); padding: 5px 0; display: flex; gap: 9px; line-height: 1.55; }
+  .callout ul li::before { content: '→'; color: var(--rs-red); flex-shrink: 0; margin-top: 1px; }
+
+  /* ── QUIZ ── */
+  .quiz-wrap { animation: fadeUp 0.35s ease; }
+  .quiz-banner {
+    background: var(--gray-900); border-radius: 12px; padding: 20px 24px; margin-bottom: 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-left: 5px solid var(--rs-red);
+  }
+  .quiz-banner h3 { font-size: 17px; font-weight: 700; color: white; }
+  .quiz-banner p { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 3px; }
+  .quiz-badge {
+    background: var(--rs-red); color: white;
+    font-size: 11px; font-weight: 700; padding: 5px 14px;
+    border-radius: 20px; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap;
+  }
+  .question-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; margin-bottom: 16px;
+  }
+  .question-text { font-size: 15px; font-weight: 600; margin-bottom: 16px; line-height: 1.55; color: var(--gray-900); }
+  .option-btn {
+    display: block; width: 100%; text-align: left;
+    background: var(--gray-50); border: 1.5px solid var(--border);
+    border-radius: 8px; padding: 11px 16px; margin-bottom: 8px;
+    font-size: 14px; cursor: pointer; transition: all 0.12s;
+    font-family: 'Figtree', sans-serif; color: var(--text);
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--rs-red); background: var(--rs-red-light); color: var(--rs-red); }
+  .option-btn.correct  { border-color: var(--success); background: var(--success-bg); color: #064e3b; font-weight: 600; }
+  .option-btn.wrong    { border-color: var(--danger);  background: var(--danger-bg);  color: #7f1d1d; }
+  .feedback {
+    margin-top: 12px; padding: 11px 15px; border-radius: 8px;
+    font-size: 13px; line-height: 1.6; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.good { background: var(--success-bg); color: #065f46; border-left: 3px solid var(--success); }
+  .feedback.bad  { background: var(--danger-bg);  color: #991b1b; border-left: 3px solid var(--danger); }
+  .score-result {
+    background: var(--white); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 22px 26px;
+    display: flex; align-items: center; justify-content: space-between; margin-top: 20px;
+  }
+  .score-result.pass { border-color: var(--success); background: var(--success-bg); }
+  .score-result.fail { border-color: var(--danger);  background: var(--danger-bg);  }
+  .score-label { font-size: 16px; font-weight: 700; }
+  .score-label.pass { color: var(--success); }
+  .score-label.fail { color: var(--danger); }
+  .score-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .score-pct { font-size: 34px; font-weight: 700; }
+  .score-pct.pass { color: var(--success); }
+  .score-pct.fail { color: var(--danger); }
+
+  /* locked quiz overlay */
+  .quiz-locked-msg {
+    background: var(--warn-bg); border: 1.5px solid #fbbf24; border-radius: 10px;
+    padding: 14px 18px; margin-bottom: 20px; font-size: 13px; color: var(--warn);
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  /* ── NAV BUTTONS ── */
+  .step-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--border);
+  }
+  .btn-back {
+    background: none; border: 1.5px solid var(--border);
+    padding: 10px 22px; border-radius: 8px; font-size: 14px; font-weight: 500;
+    cursor: pointer; color: var(--muted); transition: all 0.15s; font-family: 'Figtree', sans-serif;
+  }
+  .btn-back:hover:not(:disabled) { border-color: var(--gray-700); color: var(--gray-700); }
+  .btn-back:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-fwd {
+    background: var(--rs-red); color: white; border: none;
+    padding: 11px 28px; border-radius: 8px; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all 0.18s; font-family: 'Figtree', sans-serif;
+  }
+  .btn-fwd:hover:not(:disabled) { background: var(--rs-red-dark); }
+  .btn-fwd:disabled { opacity: 0.35; cursor: not-allowed; }
+  .step-dots { display: flex; gap: 6px; align-items: center; }
+  .step-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); transition: all 0.2s; }
+  .step-dot.active { background: var(--rs-red); transform: scale(1.3); }
+  .step-dot.done   { background: var(--success); }
+
+  /* ── COMPLETION ── */
+  .completion { text-align: center; padding: 30px 20px; animation: fadeUp 0.5s ease; }
+  .completion-icon { font-size: 60px; margin-bottom: 16px; }
+  .completion h2 { font-family: 'Playfair Display', serif; font-size: 30px; color: var(--gray-900); margin-bottom: 10px; }
+  .completion > p { font-size: 14px; color: var(--muted); max-width: 440px; margin: 0 auto 28px; line-height: 1.75; }
+  .cert-card {
+    background: var(--gray-900); border-radius: 14px; padding: 38px 44px;
+    color: white; max-width: 560px; margin: 0 auto 28px;
+    border-top: 5px solid var(--rs-red); position: relative; overflow: hidden;
+    text-align: left;
+  }
+  .cert-card::after {
+    content: ''; position: absolute; right: -30px; bottom: -30px;
+    width: 160px; height: 160px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(192,21,31,0.18) 0%, transparent 70%);
+  }
+  .cert-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rs-red); margin-bottom: 12px; }
+  .cert-name { font-family: 'Playfair Display', serif; font-size: 26px; margin-bottom: 6px; }
+  .cert-detail { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 2; margin-bottom: 24px; }
+  .cert-seal { display: flex; align-items: center; gap: 12px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 18px; }
+  .cert-seal-icon { font-size: 26px; }
+  .cert-seal-text { font-size: 12px; color: rgba(255,255,255,0.6); }
+  .cert-seal-text strong { display: block; color: white; font-size: 13px; }
+  .print-btn {
+    background: var(--rs-red); color: white; border: none;
+    padding: 12px 28px; border-radius: 8px; font-size: 14px; font-weight: 700;
+    cursor: pointer; font-family: 'Figtree', sans-serif; transition: all 0.18s;
+  }
+  .print-btn:hover { background: var(--rs-red-dark); transform: translateY(-1px); }
+  .score-summary-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; max-width: 560px; margin: 0 auto 24px; }
+  .sscard { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 14px; text-align: center; }
+  .sscard .ssv { font-size: 22px; font-weight: 700; color: var(--rs-red); }
+  .sscard .ssl { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* ── UTILS ── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  @media print { .sidebar,.topbar,.step-nav { display:none!important; } .main { margin:0; padding:20px; } }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">R</div>
+    <div>
+      <div class="topbar-name">RetailSolutions NA</div>
+      <div class="topbar-sub">Security Awareness Training</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="top-prog-wrap">
+      <span class="top-prog-label">Overall Progress</span>
+      <div class="top-prog-bar"><div class="top-prog-fill" id="topBarFill" style="width:0%"></div></div>
+      <span class="top-prog-pct" id="topBarPct">0%</span>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="sidebar-head-label">Course Progress</div>
+      <div class="sidebar-overall">
+        <span>Modules completed</span>
+        <strong id="sideModCount">0 / 5</strong>
+      </div>
+      <div class="sidebar-bar"><div class="sidebar-bar-fill" id="sideBarFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="nav-group-label">Introduction</div>
+    <div class="nav-item" id="nav-welcome" onclick="tryGoModule('welcome')">
+      <div class="nav-icon" id="ni-welcome">🏠</div>
+      <div><div class="nav-label">Welcome</div><div class="nav-sublabel">Overview &amp; policy</div></div>
+    </div>
+
+    <div class="nav-group-label">Modules</div>
+    <!-- Each module nav item + substeps injected dynamically -->
+    <div id="sideModules"></div>
+
+    <div class="nav-group-label">Finish</div>
+    <div class="nav-item locked" id="nav-done" onclick="tryGoModule('done')">
+      <div class="nav-icon" id="ni-done">🏅</div>
+      <div><div class="nav-label">Certificate</div><div class="nav-sublabel">Training record</div></div>
+    </div>
+  </nav>
+
+  <main class="main" id="mainContent"></main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CONFIGURATION
+// ═══════════════════════════════════════════════════════════
+const SHAREPOINT_SITE = 'https://adminretail.sharepoint.com/sites/RSNA';
+const SHAREPOINT_LIST_PATH = 'Security%20Training%20Completion%20Log';
+
+// Builds a pre-filled SharePoint new item form URL
+function buildSharePointFormUrl(scores, overallPct) {
+  const pct = k => scores[k] ? Math.round((scores[k].correct / scores[k].total) * 100) : 0;
+  const base = SHAREPOINT_SITE + '/Lists/' + SHAREPOINT_LIST_PATH + '/NewForm.aspx';
+  const params = [
+    'Title=' + encodeURIComponent(state.name),
+    'Role=' + encodeURIComponent(state.role),
+    'CompletionDate=' + new Date().toISOString().split('T')[0],
+    'OverallScore=' + overallPct,
+    'PhishingScore=' + pct('phishing'),
+    'PasswordScore=' + pct('password'),
+    'DataScore=' + pct('data'),
+    'IncidentScore=' + pct('incident'),
+    'ConfidentialityScore=' + pct('confidentiality'),
+  ].join('&');
+  return base + '?' + params;
+}
+
+function logCompletion(scores, overallPct, coursePass) {
+  // No-op — logging handled via the SharePoint form button on the completion screen
+}
+
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+const MODULE_ORDER = ['phishing','password','data','incident','confidentiality'];
+
+const MODULES = {
+  phishing: {
+    title: 'Phishing Recognition',
+    shortTitle: 'Phishing',
+    tag: 'Module 1 of 5',
+    steps: [
+      {
+        id: 'what',
+        label: 'What Is Phishing?',
+        type: 'content',
+        heading: 'What Is Phishing?',
+        objective: 'Understand the different forms of phishing and why they are effective.',
+        points: [
+          'Phishing is a social engineering attack designed to trick you into revealing credentials, clicking malicious links, or downloading malware.',
+          'Spear-phishing targets you specifically — attackers research your name, role, or recent activities to craft a convincing message.',
+          'Smishing uses SMS/text messages; vishing uses phone calls to extract sensitive information.',
+          'Business Email Compromise (BEC) impersonates executives or trusted vendors to authorise fraudulent payments or data transfers.',
+          'Phishing is the leading cause of data breaches globally and the entry point for the majority of ransomware attacks.'
+        ]
+      },
+      {
+        id: 'spot',
+        label: 'How to Spot a Phishing Email',
+        type: 'content',
+        heading: 'How to Spot a Phishing Email',
+        objective: 'Recognise the warning signs of a phishing attempt before you click or respond.',
+        points: [
+          'Sender address mismatch — the display name looks right but the actual domain is wrong (e.g. accounts@rsna-billing.net instead of @rsna.com).',
+          'Artificial urgency — "Your account will be suspended in 24 hours unless you act now."',
+          'Unexpected attachments or links — hover over a link before clicking to inspect the actual destination URL.',
+          'Requests for credentials, payment authorisation, or sensitive data via email — RSNA will never ask for this.',
+          'Poor grammar, unusual formatting, or a tone inconsistent with the supposed sender.',
+          'Lookalike domains designed to deceive at a glance (rsna.com vs rsnа.com — note the Cyrillic \'а\').'
+        ]
+      },
+      {
+        id: 'callout',
+        label: 'Quick Reference: What To Do',
+        type: 'callout',
+        heading: 'Quick Reference: What To Do',
+        callout: {
+          title: 'If You Suspect a Phishing Email',
+          items: [
+            'Do NOT click any links or open attachments.',
+            'Do NOT reply to or forward the email.',
+            'Report immediately to: security@retailsolutions.de or the Security Hotline.',
+            'Delete the email only after confirming with the Security Official.',
+            'If you clicked a link: report immediately and do not touch the device further.'
+          ]
+        }
+      },
+      {
+        id: 'quiz',
+        label: 'Module Quiz',
+        type: 'quiz',
+        heading: 'Module Quiz — Phishing Recognition',
+        questions: [
+          {
+            q: 'You receive an email from "CEO@rsna-corp.net" asking you to urgently wire funds to a new supplier. What should you do first?',
+            options: ['Wire the funds immediately as the CEO requested','Call the CEO directly on a known number to verify before acting','Reply to the email asking for more details','Forward the email to your manager and let them decide'],
+            correct: 1,
+            feedback: { good: 'Correct. Always verify unexpected financial requests via a separate, trusted channel — never by replying to the suspicious email itself.', bad: 'Incorrect. This is a classic Business Email Compromise pattern. The sending domain (rsna-corp.net) is not rsna.com. Always call the supposed sender on a known number before acting on any unexpected financial instruction.' }
+          },
+          {
+            q: 'Which is the strongest single indicator that an email is a phishing attempt?',
+            options: ['The email was sent on a Friday afternoon','The display name matches your colleague but the domain is @rsna-helpdesk.net','The email contains a PDF attachment','The email asks you to complete a staff survey'],
+            correct: 1,
+            feedback: { good: 'Correct. A mismatched or lookalike domain is the clearest phishing red flag. Display names are trivially spoofed — always check the actual email address.', bad: 'Incorrect. The domain mismatch is the key indicator here. rsna-helpdesk.net is not rsna.com. Display names cost nothing to fake; always inspect the actual sending address.' }
+          },
+          {
+            q: 'A colleague tells you they clicked a suspicious link but "nothing appeared to happen." What is the correct action?',
+            options: ['Reassure them — if nothing happened, it\'s probably fine','Report to the Security Official immediately regardless of apparent outcome','Ask them to run their own antivirus scan and monitor for 24 hours','Report only if they notice unusual activity in the next hour'],
+            correct: 1,
+            feedback: { good: 'Correct. Malware often executes silently. The Security Official must be notified immediately so the device can be isolated and assessed before any potential damage spreads.', bad: 'Incorrect. Malware frequently runs without any visible sign. The Security Official must be notified immediately — delays significantly increase containment difficulty.' }
+          }
+        ]
+      }
+    ]
+  },
+  password: {
+    title: 'Password Hygiene',
+    shortTitle: 'Password Hygiene',
+    tag: 'Module 2 of 5',
+    steps: [
+      {
+        id: 'policy',
+        label: 'RSNA Password Policy',
+        type: 'content',
+        heading: 'RSNA Password Policy',
+        objective: 'Understand the password standards all RSNA personnel are required to follow.',
+        points: [
+          'Minimum 12 characters, including uppercase, lowercase, numbers, and at least one symbol.',
+          'Passwords must be unique — never reuse passwords across work and personal accounts.',
+          'Never store passwords in spreadsheets, browser autofill on shared machines, or on paper.',
+          'Change your password immediately if you suspect it has been compromised.',
+          'Never share your password with anyone — including IT staff. RSNA\'s IT team will never ask for your password.',
+          'Temporary passwords issued on joining or after a reset must be changed at first login.'
+        ]
+      },
+      {
+        id: 'mfa',
+        label: 'Multi-Factor Authentication (MFA)',
+        type: 'content',
+        heading: 'Multi-Factor Authentication (MFA)',
+        objective: 'Understand why MFA is mandatory and how to use it safely.',
+        points: [
+          'MFA is mandatory for all RSNA systems and client-facing platforms — no exceptions.',
+          'MFA combines something you know (your password) with something you have (an authenticator app code or hardware key).',
+          'Approve MFA prompts ONLY when you yourself are logging in at that moment.',
+          'An unexpected MFA push notification means someone else has your password. Deny it immediately.',
+          'If you receive an unexpected MFA prompt, deny it and contact the Security Official at once — do not wait.',
+          'Never read out or share a one-time code to anyone over the phone, even if they claim to be from IT.'
+        ]
+      },
+      {
+        id: 'callout',
+        label: 'Compromise Warning Signs',
+        type: 'callout',
+        heading: 'Signs Your Credentials May Be Compromised',
+        callout: {
+          title: 'Act Immediately If You Notice Any of These',
+          items: [
+            'You receive MFA push notifications you did not initiate.',
+            'Unexpected password reset emails arrive in your inbox.',
+            'You notice logins from unfamiliar devices or locations in your account activity.',
+            'A colleague tells you they received an unusual email apparently from you.',
+            'Report any of the above to security@retailsolutions.de without delay.'
+          ]
+        }
+      },
+      {
+        id: 'quiz',
+        label: 'Module Quiz',
+        type: 'quiz',
+        heading: 'Module Quiz — Password Hygiene',
+        questions: [
+          {
+            q: 'You receive an MFA push notification at 2am when you are definitely not working. What should you do?',
+            options: ['Approve it in case it\'s a legitimate automated system process','Ignore it — it\'s probably a glitch','Deny the request and report to the Security Official immediately','Approve it, then change your password in the morning'],
+            correct: 2,
+            feedback: { good: 'Correct. An unexpected MFA push is strong evidence that someone has obtained your password. Deny the request and contact the Security Official immediately.', bad: 'Incorrect. An unexpected MFA push is a serious security signal — someone has your password. Deny and report to the Security Official immediately. Do not wait until morning.' }
+          },
+          {
+            q: 'Which of the following is compliant with RSNA\'s password policy?',
+            options: ['Using the same strong password for your RSNA email and personal Gmail','Saving your RSNA password in your browser on a shared office computer','Using the RSNA-approved password manager to store a unique 15-character password','Telling your manager your password before you go on leave so work can continue'],
+            correct: 2,
+            feedback: { good: 'Correct. The approved password manager is the right approach — unique, strong passwords stored securely.', bad: 'Incorrect. Reuse, browser storage on shared machines, and sharing credentials are all policy violations. The only compliant option is using the RSNA-approved password manager.' }
+          },
+          {
+            q: 'Your RSNA account requires a password change. Which of the following meets the RSNA password policy?',
+            options: ['Summer2024! — easy to remember and includes a symbol','retailsolutions123 — company name plus numbers','K#9mPx!vL3qW — randomly generated, 12 characters, mixed types','The same password you used last quarter, with a "2" added at the end'],
+            correct: 2,
+            feedback: { good: 'Correct. A randomly generated password with 12+ characters, mixed case, numbers, and symbols meets the policy. Predictable patterns, company names, and incremental changes to old passwords all fail the standard.', bad: 'Incorrect. RSNA\'s policy requires a minimum of 12 characters with uppercase, lowercase, numbers, and symbols — and passwords must not be predictable or reused. Only a randomly generated password like option C meets all criteria.' }
+          }
+        ]
+      }
+    ]
+  },
+  data: {
+    title: 'Data Handling Obligations',
+    shortTitle: 'Data Handling',
+    tag: 'Module 3 of 5',
+    steps: [
+      {
+        id: 'classify',
+        label: 'Data Classification',
+        type: 'content',
+        heading: 'Data Classification at RSNA',
+        objective: 'Understand how RSNA classifies data and what each level means for how you handle it.',
+        points: [
+          'Public — information approved for external release, such as published marketing materials or press releases.',
+          'Internal — general business information not for public distribution, such as internal memos or process documents.',
+          'Confidential — sensitive business or client information with restricted access, including contracts and financial data.',
+          'Restricted — highest sensitivity. Includes personal data, DPA-governed data, and all data subject to specific client contractual protections.',
+          'When in doubt, classify upward — it is always safer to apply a higher classification than to underprotect sensitive data.'
+        ]
+      },
+      {
+        id: 'obligations',
+        label: 'Your Obligations',
+        type: 'content',
+        heading: 'Your Data Handling Obligations',
+        objective: 'Know what you must do — and must not do — when handling RSNA and client data.',
+        points: [
+          'Apply the correct classification label to all documents, emails, and files you create or handle.',
+          'Only process personal data for the specific purpose stated in the applicable DPA or privacy notice.',
+          'Use only approved channels for data transfer — no personal email accounts, consumer cloud storage, or unapproved file-sharing tools.',
+          'Collect and retain only the minimum data necessary for the task (data minimisation principle).',
+          'Clear desk policy: lock your screen when stepping away; securely dispose of printed materials containing sensitive data.',
+          'Report any suspected data loss or breach to the Security Official immediately, even if you are not certain it is a breach.'
+        ]
+      },
+      {
+        id: 'callout',
+        label: 'Prohibited Actions',
+        type: 'callout',
+        heading: 'Prohibited Data Handling Actions',
+        callout: {
+          title: 'Never Do Any of the Following',
+          items: [
+            'Upload client or personal data to unapproved cloud services (personal Dropbox, Google Drive, WeTransfer, etc.).',
+            'Email Restricted or Confidential data to personal email addresses.',
+            'Leave printed documents containing personal or client data unattended or in recycling.',
+            'Use client data for any purpose beyond the specific contracted engagement.',
+            'Screenshot or photograph data from client systems for personal storage.'
+          ]
+        }
+      },
+      {
+        id: 'quiz',
+        label: 'Module Quiz',
+        type: 'quiz',
+        heading: 'Module Quiz — Data Handling',
+        questions: [
+          {
+            q: 'A client sends you a spreadsheet containing personal data about 2,000 of their customers. You need to work on it from home. What should you do?',
+            options: ['Email it to your personal Gmail so you can access it from home','Upload it to your personal Dropbox folder for quick access','Access the file only via RSNA\'s approved remote access solution','Print it out and take the printout home to work on'],
+            correct: 2,
+            feedback: { good: 'Correct. Client personal data must only be accessed via RSNA\'s approved remote access tools. Personal email and consumer cloud services are strictly prohibited.', bad: 'Incorrect. Client personal data must never be transferred to personal email, consumer cloud storage, or printed without proper controls. Use RSNA\'s approved remote access tools only.' }
+          },
+          {
+            q: 'You accidentally send an email with client personal data to the wrong recipient. What do you do?',
+            options: ['Email the wrong recipient asking them to delete it, then consider the matter closed','Do nothing — it was only sent to one person','Report immediately to the Security Official, who will manage the response','Wait 48 hours to see if the recipient contacts you before escalating'],
+            correct: 2,
+            feedback: { good: 'Correct. Any misdirected personal data is a potential data breach requiring formal assessment by the Security Official, and may need to be reported to regulators within a strict timeframe.', bad: 'Incorrect. Misdirected personal data is a potential notifiable data breach. Report to the Security Official immediately so a formal assessment can be made and any regulatory deadlines met.' }
+          },
+          {
+            q: 'Which data classification applies to a signed contract containing client pricing and engagement scope?',
+            options: ['Public','Internal','Confidential','Restricted'],
+            correct: 2,
+            feedback: { good: 'Correct. Client contracts with commercial terms are Confidential. Restricted applies specifically to personal data and data governed by DPAs.', bad: 'Incorrect. Client contracts with commercial terms are Confidential. Restricted is reserved for personal data and DPA-governed processing activities.' }
+          }
+        ]
+      }
+    ]
+  },
+  incident: {
+    title: 'Incident Reporting',
+    shortTitle: 'Incident Reporting',
+    tag: 'Module 4 of 5',
+    steps: [
+      {
+        id: 'what',
+        label: 'What Is a Security Incident?',
+        type: 'content',
+        heading: 'What Is a Security Incident?',
+        objective: 'Be able to recognise events that must be reported as security incidents.',
+        points: [
+          'Any actual or suspected unauthorised access to RSNA systems, data, or client environments.',
+          'Data loss, data theft, or misdirected data — including an accidental email to the wrong recipient.',
+          'Malware infection, ransomware, or any unusual or unexplained system behaviour.',
+          'Loss or theft of a device (laptop, phone, USB drive) containing RSNA or client data.',
+          'Suspected compromise of credentials — passwords, MFA tokens, or API keys.',
+          'Policy violations involving data access or system use, including by colleagues.'
+        ]
+      },
+      {
+        id: 'report',
+        label: 'How and When to Report',
+        type: 'content',
+        heading: 'How and When to Report',
+        objective: 'Know exactly what to do in the first minutes after discovering or suspecting an incident.',
+        points: [
+          '"If in doubt, report it" — you will never be penalised for a good-faith report of something that turns out to be a false alarm.',
+          'Initial report required within 1 hour of discovery. Full details within 24 hours.',
+          'Report to: security@retailsolutions.de or the Security Hotline — contact details are on your onboarding card.',
+          'Do NOT attempt to investigate or remediate on your own before reporting — you may destroy evidence.',
+          'Preserve the affected device or system in its current state until instructed by the Security Official.',
+          'Do not communicate about the incident externally — including to the affected client — without authorisation from the Security Official.'
+        ]
+      },
+      {
+        id: 'callout',
+        label: 'Incident Response Quick Reference',
+        type: 'callout',
+        heading: 'Incident Response Quick Reference',
+        callout: {
+          title: 'What To Do When You Discover an Incident',
+          items: [
+            'Report to security@retailsolutions.de or call the Security Hotline within 1 hour.',
+            'Preserve the affected device — do NOT power off, wipe, or alter it without instruction.',
+            'Do NOT discuss the incident externally or with the client without Security Official authorisation.',
+            'Document what you observed, when you observed it, and what actions you have taken.',
+            'Do not involve other colleagues unless instructed — limit knowledge on a need-to-know basis.'
+          ]
+        }
+      },
+      {
+        id: 'quiz',
+        label: 'Module Quiz',
+        type: 'quiz',
+        heading: 'Module Quiz — Incident Reporting',
+        questions: [
+          {
+            q: 'You arrive in the morning and discover your laptop was apparently accessed by someone else overnight. What is your first action?',
+            options: ['Wipe the laptop immediately to prevent further data loss','Report to the Security Official within 1 hour and preserve the device as found','Post in the team Slack to warn colleagues','Continue working and monitor for anything unusual during the day'],
+            correct: 1,
+            feedback: { good: 'Correct. Report promptly and preserve the device. Wiping without instruction destroys forensic evidence and prevents proper investigation.', bad: 'Incorrect. Wiping destroys evidence. Report to the Security Official within 1 hour and leave the device untouched until you receive specific instructions.' }
+          },
+          {
+            q: 'A client calls you directly asking whether their data may have been affected by a security incident you know about internally. You should:',
+            options: ['Reassure them that everything is under control','Explain what you know to maintain client trust','Tell them you cannot comment and refer the matter to the Security Official immediately','Send a brief email summary so they have something in writing'],
+            correct: 2,
+            feedback: { good: 'Correct. External communication about incidents — including with affected clients — must only be made by or specifically authorised by the Security Official. Unauthorised disclosure creates legal and regulatory risk.', bad: 'Incorrect. You must not discuss incident details with clients without authorisation. Refer the client to the Security Official and allow them to manage all external communications.' }
+          }
+        ]
+      }
+    ]
+  },
+  confidentiality: {
+    title: 'Client Confidentiality',
+    shortTitle: 'Confidentiality',
+    tag: 'Module 5 of 5',
+    steps: [
+      {
+        id: 'what',
+        label: 'What Is Confidential?',
+        type: 'content',
+        heading: 'What Constitutes Client Confidential Information?',
+        objective: 'Understand the scope of your confidentiality obligations and what information they cover.',
+        points: [
+          'Personal data processed on behalf of clients under a contract or DPA — including their customers\' data.',
+          'Client business processes, system architecture, and operational methodologies observed during an engagement.',
+          'Commercial terms: pricing, contract scope, discounts, and negotiation positions.',
+          'Any information marked confidential by the client, or that a reasonable person would understand to be sensitive.',
+          'Information about the existence and nature of the client relationship itself — including the fact that RSNA works with them.',
+          'Findings, reports, and deliverables produced during an engagement.'
+        ]
+      },
+      {
+        id: 'obligations',
+        label: 'Your Obligations',
+        type: 'content',
+        heading: 'Your Confidentiality Obligations',
+        objective: 'Know what you must do to protect client information during and after an engagement.',
+        points: [
+          'Need-to-know access: do not access client information beyond what is required for your specific assigned role.',
+          'Do not use client data for any purpose other than the contracted engagement — not even for internal analysis, demonstrations, or AI tools.',
+          'Confidentiality obligations survive the end of your employment and the engagement — they do not expire when you leave RSNA.',
+          'Do not discuss client engagements in public places, on personal devices, or with family or friends.',
+          'Return or securely destroy all client data at the end of an engagement as required by the relevant DPA.',
+          'Breaches may result in disciplinary action, termination, and personal civil or regulatory liability.'
+        ]
+      },
+      {
+        id: 'callout',
+        label: 'Post-Engagement Obligations',
+        type: 'callout',
+        heading: 'Post-Engagement Obligations',
+        callout: {
+          title: 'When an Engagement or Your Employment Ends',
+          items: [
+            'Return or destroy all client data in accordance with the DPA before the engagement closes.',
+            'Do not retain copies of client data on personal devices after the engagement ends.',
+            'Your confidentiality obligations continue indefinitely after you leave RSNA.',
+            'If unsure what you may retain, ask the Security Official before the engagement closes.',
+            'Ongoing use of client information after an engagement violates RSNA policy and may constitute a criminal offence.'
+          ]
+        }
+      },
+      {
+        id: 'quiz',
+        label: 'Module Quiz',
+        type: 'quiz',
+        heading: 'Module Quiz — Client Confidentiality',
+        questions: [
+          {
+            q: 'You want to use an anonymised version of a client\'s data to demonstrate your team\'s capabilities to a new prospect. Is this acceptable?',
+            options: ['Yes, as long as you anonymise it properly before sharing','Yes, if you obtain verbal approval from your manager first','No — client data may only be used for the contracted purpose, regardless of anonymisation','No, but only because you need written approval from both RSNA and the client first'],
+            correct: 2,
+            feedback: { good: 'Correct. Client data may only be used for the specific contracted purpose. Using it for other commercial activities — even anonymised — is a breach of your confidentiality obligations.', bad: 'Incorrect. Purpose limitation is absolute. Client data must only be used for the contracted engagement. Using it for demonstrations or other commercial purposes is a breach, regardless of anonymisation or approval level.' }
+          },
+          {
+            q: 'You leave RSNA. A former client contacts you directly for advice based on the work you did for them during your time at RSNA. Your confidentiality obligations:',
+            options: ['No longer apply once you leave the company','Still apply in full — they survive the end of your employment indefinitely','Apply only if you separately signed a personal NDA','Apply for 12 months after leaving, then expire automatically'],
+            correct: 1,
+            feedback: { good: 'Correct. Confidentiality obligations survive the end of your employment. There is no expiry date. You must not disclose or use client information after leaving RSNA.', bad: 'Incorrect. Your confidentiality obligations survive the end of employment indefinitely. They do not expire on departure or after any fixed period.' }
+          },
+          {
+            q: 'A colleague on a different client engagement asks to review documents from your engagement to help draft a proposal for a new bid. You should:',
+            options: ['Share the documents — you are both RSNA employees working on legitimate tasks','Decline — client information is restricted to those with a need-to-know on that specific engagement','Ask your manager and share if they verbally approve','Share only sections that don\'t contain the client\'s name'],
+            correct: 1,
+            feedback: { good: 'Correct. The need-to-know principle governs access. Being an RSNA colleague does not grant access to another engagement\'s client data.', bad: 'Incorrect. Need-to-know is the governing principle. Client data from one engagement cannot be shared with personnel from a different engagement, even within RSNA and even with manager approval.' }
+          }
+        ]
+      }
+    ]
+  }
+};
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+const state = {
+  screen: 'welcome',       // 'welcome' | moduleKey | 'done'
+  moduleKey: null,         // current module
+  stepIdx: 0,              // current step within module
+  name: '',
+  role: '',
+  completedDate: '',
+  moduleProgress: {},      // moduleKey -> { completedSteps: Set, quizAnswers: {}, quizPassed: bool, quizLocked: bool }
+  modulesDone: new Set()
+};
+
+function modState(key) {
+  if (!state.moduleProgress[key]) {
+    state.moduleProgress[key] = { completedSteps: new Set(), quizAnswers: {}, quizPassed: false, quizLocked: false };
+  }
+  return state.moduleProgress[key];
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION GUARDS
+// ═══════════════════════════════════════════════════════════
+function tryGoModule(target) {
+  if (target === 'welcome') { navTo('welcome', null, 0); return; }
+  if (target === 'done') {
+    if (state.modulesDone.size === MODULE_ORDER.length) navTo('done', null, 0);
+    return;
+  }
+  // Module: only allow if previous modules done
+  const idx = MODULE_ORDER.indexOf(target);
+  const prevDone = idx === 0 || state.modulesDone.has(MODULE_ORDER[idx - 1]);
+  if (prevDone) navTo('module', target, 0);
+}
+
+function tryGoStep(mKey, sIdx) {
+  const m = MODULES[mKey];
+  const ms = modState(mKey);
+  const step = m.steps[sIdx];
+  // Can't jump to quiz if earlier steps incomplete
+  if (step.type === 'quiz') {
+    const allContentDone = m.steps.slice(0, sIdx).every(s => ms.completedSteps.has(s.id));
+    if (!allContentDone) return;
+  }
+  // Can't navigate backward out of a locked quiz mid-attempt
+  if (ms.quizLocked && !ms.quizPassed) {
+    const quizIdx = m.steps.findIndex(s => s.type === 'quiz');
+    // If currently on or past quiz, block going back below quiz
+    if (state.stepIdx >= quizIdx && sIdx < quizIdx) return;
+  }
+  navTo('module', mKey, sIdx);
+}
+
+function navTo(screen, mKey, sIdx) {
+  state.screen = screen;
+  state.moduleKey = mKey;
+  state.stepIdx = sIdx || 0;
+  renderAll();
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════════════════════
+// STEP NAVIGATION WITHIN MODULE
+// ═══════════════════════════════════════════════════════════
+function stepNext() {
+  const m = MODULES[state.moduleKey];
+  const ms = modState(state.moduleKey);
+  const step = m.steps[state.stepIdx];
+
+  // Mark current step complete
+  ms.completedSteps.add(step.id);
+
+  // If quiz step, check quiz is fully answered before advancing module
+  if (step.type === 'quiz') {
+    if (!ms.quizComplete) return;
+    state.modulesDone.add(state.moduleKey);
+    state.completedDate = new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'});
+    // advance to next module or done
+    const mIdx = MODULE_ORDER.indexOf(state.moduleKey);
+    if (mIdx < MODULE_ORDER.length - 1) {
+      navTo('module', MODULE_ORDER[mIdx + 1], 0);
+    } else {
+      // All modules done — calculate final score and log before navigating
+      const scores = state.scores || {};
+      const totalQ = Object.values(scores).reduce((a,b) => a + b.total, 0);
+      const totalC = Object.values(scores).reduce((a,b) => a + b.correct, 0);
+      const overallPct = totalQ > 0 ? Math.round((totalC/totalQ)*100) : 0;
+      const coursePass = overallPct >= 70;
+      logCompletion(scores, overallPct, coursePass);
+      navTo('done', null, 0);
+    }
+    return;
+  }
+
+  if (state.stepIdx < m.steps.length - 1) {
+    state.stepIdx++;
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+}
+
+function stepBack() {
+  const m = MODULES[state.moduleKey];
+  const ms = modState(state.moduleKey);
+  // Block back if quiz is in progress (started but not passed)
+  const quizIdx = m.steps.findIndex(s => s.type === 'quiz');
+  if (state.stepIdx === quizIdx && ms.quizLocked && !ms.quizPassed) return;
+
+  if (state.stepIdx > 0) {
+    state.stepIdx--;
+    renderAll();
+    window.scrollTo(0, 0);
+  } else {
+    // back to welcome or previous module
+    const mIdx = MODULE_ORDER.indexOf(state.moduleKey);
+    if (mIdx > 0) navTo('module', MODULE_ORDER[mIdx - 1], MODULES[MODULE_ORDER[mIdx-1]].steps.length - 1);
+    else navTo('welcome', null, 0);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// QUIZ INTERACTION
+// ═══════════════════════════════════════════════════════════
+function pickAnswer(mKey, qi, ai) {
+  const ms = modState(mKey);
+  if (ms.quizAnswers[qi] !== undefined) return; // already answered — permanently locked
+  ms.quizAnswers[qi] = ai;
+
+  const m = MODULES[mKey];
+  const quizStep = m.steps.find(s => s.type === 'quiz');
+  const total = quizStep.questions.length;
+  const answered = Object.keys(ms.quizAnswers).length;
+
+  if (answered >= total) {
+    // Quiz complete — compute score, mark passed (always passes to allow progression; cert eligibility checked globally)
+    const correct = Object.entries(ms.quizAnswers).filter(([qi,ai]) => Number(ai) === quizStep.questions[qi].correct).length;
+    ms.quizPassed = true; // always allow progression — cert gate is global 70%
+    ms.quizComplete = true;
+    state.scores = state.scores || {};
+    state.scores[mKey] = { correct, total };
+  }
+
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════
+function renderAll() {
+  renderSidebar();
+  renderProgress();
+  const c = document.getElementById('mainContent');
+  if (state.screen === 'welcome') c.innerHTML = renderWelcome();
+  else if (state.screen === 'done')   c.innerHTML = renderDone();
+  else c.innerHTML = renderModulePage();
+}
+
+// ── PROGRESS ──
+function renderProgress() {
+  const done = state.modulesDone.size;
+  const pct = Math.round((done / MODULE_ORDER.length) * 100);
+  document.getElementById('topBarFill').style.width = pct + '%';
+  document.getElementById('topBarPct').textContent = pct + '%';
+  document.getElementById('sideBarFill').style.width = pct + '%';
+  document.getElementById('sideModCount').textContent = done + ' / ' + MODULE_ORDER.length;
+}
+
+// ── SIDEBAR ──
+function renderSidebar() {
+  let html = '';
+  MODULE_ORDER.forEach((mKey, mIdx) => {
+    const m = MODULES[mKey];
+    const ms = modState(mKey);
+    const isDone = state.modulesDone.has(mKey);
+    const isActive = state.screen === 'module' && state.moduleKey === mKey;
+    const prevDone = mIdx === 0 || state.modulesDone.has(MODULE_ORDER[mIdx - 1]);
+    const isLocked = !prevDone;
+
+    const iconHtml = isDone
+      ? `<div class="nav-icon" style="background:#1a7f4e;color:white;border-color:#1a7f4e;">✓</div>`
+      : `<div class="nav-icon">${mIdx + 1}</div>`;
+
+    html += `<div class="nav-item ${isActive ? 'active' : ''} ${isLocked ? 'locked' : ''} ${isDone ? 'completed' : ''}"
+      onclick="tryGoModule('${mKey}')">
+      ${iconHtml}
+      <div><div class="nav-label">${m.shortTitle}</div><div class="nav-sublabel">${m.tag}</div></div>
+    </div>`;
+
+    // Sub-steps only shown when this module is active
+    if (isActive) {
+      const quizIdx = m.steps.findIndex(s => s.type === 'quiz');
+      m.steps.forEach((step, sIdx) => {
+        const isStepActive = state.stepIdx === sIdx;
+        const isStepDone = ms.completedSteps.has(step.id);
+        const isQuiz = step.type === 'quiz';
+        const contentBeforeDone = !isQuiz || m.steps.slice(0, quizIdx).every(s => ms.completedSteps.has(s.id));
+        const stepLocked = isQuiz && !contentBeforeDone;
+        // locked also if quiz in progress and trying to go back
+        const quizInProgress = !ms.quizComplete && state.stepIdx === quizIdx && Object.keys(ms.quizAnswers).length > 0;
+
+        html += `<div class="nav-substep ${isStepActive ? 'active' : ''} ${isStepDone && !isStepActive ? 'substep-done' : ''} ${stepLocked || quizInProgress ? 'locked' : ''}"
+          onclick="tryGoStep('${mKey}', ${sIdx})">
+          <div class="substep-dot"></div>
+          ${step.label}
+        </div>`;
+      });
+    }
+  });
+
+  // done nav item
+  const doneEl = document.getElementById('nav-done');
+  if (state.modulesDone.size === MODULE_ORDER.length) {
+    doneEl.classList.remove('locked');
+  } else {
+    doneEl.classList.add('locked');
+  }
+
+  document.getElementById('sideModules').innerHTML = html;
+}
+
+// ── WELCOME ──
+function renderWelcome() {
+  return `<div class="welcome">
+    <div class="welcome-hero">
+      <div class="welcome-eyebrow">📋 Mandatory Annual Training</div>
+      <h1>Security Awareness<br>Training Program</h1>
+      <p>This course fulfils your mandatory security awareness training obligations under the RSNA Information Security Program. All five modules must be completed to receive your certificate.</p>
+      <div class="welcome-meta">
+        <div class="meta-card"><div class="mv">5</div><div class="ml">Modules</div></div>
+        <div class="meta-card"><div class="mv">~30</div><div class="ml">Minutes</div></div>
+        <div class="meta-card"><div class="mv">70%</div><div class="ml">Pass Mark</div></div>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Your Full Name <span style="color:var(--rs-red)">*</span></label>
+      <input id="nameInput" type="text" placeholder="e.g. Maria Garcia" value="${escHtml(state.name)}">
+    </div>
+    <div class="form-row">
+      <label>Your Role / Job Title <span style="color:var(--rs-red)">*</span></label>
+      <input id="roleInput" type="text" placeholder="e.g. Senior Consultant" value="${escHtml(state.role)}">
+    </div>
+    <div class="policy-cards">
+      <div class="policy-card"><h4>⏱ Completion Deadline</h4><p>New joiners must complete within 30 days of their start date. Annual refreshers due within 12 months of last completion.</p></div>
+      <div class="policy-card"><h4>📋 Training Record</h4><p>Completion is logged by the Security Official and may be reviewed in client audits and due diligence exercises.</p></div>
+      <div class="policy-card"><h4>📝 Module Quizzes</h4><p>Each module ends with a quiz. A score of 70% or above is required. Incorrect answers are explained immediately. Failed quizzes can be retaken.</p></div>
+      <div class="policy-card"><h4>🔒 Linear Progression</h4><p>Modules unlock in sequence. You must complete each module's quiz before advancing to the next module.</p></div>
+    </div>
+    <button class="start-btn" onclick="startCourse()">Begin Training →</button>
+  </div>`;
+}
+
+function startCourse() {
+  const n = document.getElementById('nameInput').value.trim();
+  const r = document.getElementById('roleInput').value.trim();
+  if (!n || !r) { alert('Please enter your full name and role to begin.'); return; }
+  state.name = n;
+  state.role = r;
+  navTo('module', MODULE_ORDER[0], 0);
+}
+
+// ── MODULE PAGE ──
+function renderModulePage() {
+  const mKey = state.moduleKey;
+  const m = MODULES[mKey];
+  const ms = modState(mKey);
+  const step = m.steps[state.stepIdx];
+  const totalSteps = m.steps.length;
+
+  // Breadcrumb
+  const crumb = `<div class="module-breadcrumb">
+    <span>Training</span><span class="bc-sep">›</span>
+    <span class="bc-mod">${m.title}</span><span class="bc-sep">›</span>
+    <span>${step.label}</span>
+  </div>`;
+
+  // Step dots
+  const dots = m.steps.map((s, i) => {
+    const isDone = ms.completedSteps.has(s.id);
+    const isAct = i === state.stepIdx;
+    return `<div class="step-dot ${isAct ? 'active' : ''} ${isDone && !isAct ? 'done' : ''}"></div>`;
+  }).join('');
+
+  // Back button disabled on quiz-in-progress
+  const quizIdx = m.steps.findIndex(s => s.type === 'quiz');
+  const quizInProgress = !ms.quizComplete && state.stepIdx === quizIdx && Object.keys(ms.quizAnswers).length > 0;
+  const backDisabled = (state.stepIdx === 0 && MODULE_ORDER.indexOf(mKey) === 0) || quizInProgress ? 'disabled' : '';
+
+  // Body
+  let body = '';
+  if (step.type === 'content') body = renderContentStep(step, ms);
+  else if (step.type === 'callout') body = renderCalloutStep(step, ms);
+  else if (step.type === 'quiz') body = renderQuizStep(mKey, step, ms);
+
+  // Next button logic
+  let nextLabel = 'Continue →';
+  let nextDisabled = '';
+  if (step.type === 'quiz') {
+    nextLabel = MODULE_ORDER.indexOf(mKey) === MODULE_ORDER.length - 1 ? 'Complete Training →' : 'Next Module →';
+    nextDisabled = ms.quizComplete ? '' : 'disabled';
+  }
+
+  return `<div class="module-page">
+    ${crumb}
+    <div class="step-header">
+      <div class="step-eyebrow">📚 ${m.tag}</div>
+      <h2>${step.heading}</h2>
+      ${step.objective ? `<div class="step-objective"><strong>Objective:</strong> ${step.objective}</div>` : ''}
+    </div>
+    ${body}
+    <div class="step-nav">
+      <button class="btn-back" onclick="stepBack()" ${backDisabled}>← Back</button>
+      <div class="step-dots">${dots}</div>
+      <button class="btn-fwd" onclick="stepNext()" ${nextDisabled}>${nextLabel}</button>
+    </div>
+  </div>`;
+}
+
+function renderContentStep(step, ms) {
+  return `<div class="content-block">
+    <ul class="key-points">
+      ${step.points.map(p => `<li><div class="kp-dot"></div><span>${p}</span></li>`).join('')}
+    </ul>
+  </div>`;
+}
+
+function renderCalloutStep(step, ms) {
+  return `<div class="callout">
+    <h4>${step.callout.title}</h4>
+    <ul>${step.callout.items.map(i => `<li>${i}</li>`).join('')}</ul>
+  </div>`;
+}
+
+function renderQuizStep(mKey, step, ms) {
+  const answers = ms.quizAnswers;
+  const complete = ms.quizComplete;
+  const totalQ = step.questions.length;
+  const answeredCount = Object.keys(answers).length;
+
+  let questionsHtml = step.questions.map((q, qi) => {
+    const picked = answers[qi] !== undefined ? answers[qi] : null;
+    const answered = picked !== null;
+    // Dim future questions until prior one answered
+    const prevAnswered = qi === 0 || answers[qi-1] !== undefined;
+    const dimmed = !prevAnswered && !answered ? 'style="opacity:0.42;pointer-events:none"' : '';
+
+    const optHtml = q.options.map((o, oi) => {
+      let cls = 'option-btn';
+      if (answered) {
+        if (oi === q.correct) cls += ' correct';
+        else if (oi === picked) cls += ' wrong';
+      }
+      return `<button class="${cls}" onclick="pickAnswer('${mKey}',${qi},${oi})" ${answered ? 'disabled' : ''}>${o}</button>`;
+    }).join('');
+
+    const fbCls = answered ? (picked === q.correct ? 'good' : 'bad') : '';
+    const fbTxt = answered ? (picked === q.correct ? q.feedback.good : q.feedback.bad) : '';
+
+    return `<div class="question-card" ${dimmed}>
+      <div class="question-text"><strong>Q${qi+1}.</strong> ${q.q}</div>
+      ${optHtml}
+      <div class="feedback ${fbCls} ${answered ? 'show' : ''}">${fbTxt}</div>
+    </div>`;
+  }).join('');
+
+  // Score summary shown only when all questions answered
+  let scoreHtml = '';
+  if (complete) {
+    const s = state.scores && state.scores[mKey];
+    if (s) {
+      const pct = Math.round((s.correct / s.total) * 100);
+      const modulePassed = pct >= 70;
+      scoreHtml = `<div class="score-result ${modulePassed ? 'pass' : 'fail'}">
+        <div>
+          <div class="score-label ${modulePassed ? 'pass' : 'fail'}">${modulePassed ? '✅ Module Complete' : '⚠️ Module Complete — some incorrect answers logged'}</div>
+          <div class="score-sub">You answered ${s.correct} of ${s.total} correctly. Your answers are permanently recorded. Your overall course score determines certificate eligibility.</div>
+        </div>
+        <div class="score-pct ${modulePassed ? 'pass' : 'fail'}">${pct}%</div>
+      </div>`;
+    }
+  }
+
+  const lockNote = complete
+    ? `<div style="background:var(--success-bg);border:1px solid var(--success);border-radius:9px;padding:11px 16px;margin-bottom:18px;font-size:13px;color:var(--success);font-weight:600;">✅ Quiz complete — your answers are permanently saved and cannot be changed.</div>`
+    : '';
+
+  return `<div class="quiz-wrap">
+    <div class="quiz-banner">
+      <div><h3>Check Your Understanding</h3><p>Answer each question — feedback appears immediately. Answers are final once selected. A 70% overall course score is required for your certificate.</p></div>
+      <div class="quiz-badge">${answeredCount} / ${totalQ} answered</div>
+    </div>
+    ${lockNote}
+    ${questionsHtml}
+    ${scoreHtml}
+  </div>`;
+}
+
+// ── DONE ──
+function renderDone() {
+  const allDone = state.modulesDone.size === MODULE_ORDER.length;
+  if (!allDone) {
+    return `<div class="completion">
+      <div class="completion-icon">⚠️</div>
+      <h2>Not Quite Done</h2>
+      <p>Please complete all five modules before collecting your certificate.</p>
+      <button class="start-btn" onclick="navTo('module', MODULE_ORDER[0], 0)">Return to Modules</button>
+    </div>`;
+  }
+
+  const scores = state.scores || {};
+  const totalQ = Object.values(scores).reduce((a,b) => a + b.total, 0);
+  const totalC = Object.values(scores).reduce((a,b) => a + b.correct, 0);
+  const overallPct = totalQ > 0 ? Math.round((totalC/totalQ)*100) : 0;
+  const coursePass = overallPct >= 70;
+
+  const scoreGrid = MODULE_ORDER.map(mKey => {
+    const s = scores[mKey];
+    if (!s) return '';
+    const pct = Math.round((s.correct/s.total)*100);
+    const color = pct >= 70 ? 'var(--success)' : 'var(--rs-red)';
+    return `<div class="sscard"><div class="ssv" style="color:${color}">${pct}%</div><div class="ssl">${MODULES[mKey].shortTitle}</div></div>`;
+  }).join('');
+
+  if (!coursePass) {
+    return `<div class="completion">
+      <div class="completion-icon">❌</div>
+      <h2>Certificate Not Issued</h2>
+      <p>Your overall score across all five modules was <strong>${overallPct}%</strong>, which is below the 70% minimum required for a certificate of completion. You will need to retake the full course.</p>
+      <div class="score-summary-grid" style="margin-bottom:28px">${scoreGrid}</div>
+      <div style="background:var(--danger-bg);border:1.5px solid var(--rs-red);border-radius:12px;padding:20px 24px;max-width:560px;margin:0 auto 28px;text-align:left;">
+        <div style="font-size:14px;font-weight:700;color:var(--rs-red);margin-bottom:8px;">What happens next</div>
+        <ul style="list-style:none;font-size:13px;color:var(--text);line-height:2;">
+          <li>→ Your incomplete attempt has been recorded.</li>
+          <li>→ Please notify your Security Official that you need to retake the training.</li>
+          <li>→ Contact <a href="mailto:security@retailsolutions.de" style="color:var(--rs-red)">security@retailsolutions.de</a> to arrange your retake session.</li>
+        </ul>
+      </div>
+      <p style="font-size:13px;color:var(--muted)">Overall score: <strong style="color:var(--rs-red)">${overallPct}%</strong> &nbsp;|&nbsp; Pass mark: 70%</p>
+    </div>`;
+  }
+
+  return `<div class="completion">
+    <div class="completion-icon">🎉</div>
+    <h2>Training Complete</h2>
+    <p>You have successfully completed all five modules of the RSNA Security Awareness Training Program with an overall score of <strong>${overallPct}%</strong>. Your certificate is below.</p>
+    <div class="score-summary-grid">${scoreGrid}</div>
+    <div class="cert-card">
+      <div class="cert-eyebrow">Certificate of Completion</div>
+      <div class="cert-name">${escHtml(state.name)}</div>
+      <div class="cert-detail">
+        Role: ${escHtml(state.role)}<br>
+        Date Completed: ${state.completedDate}<br>
+        Overall Score: ${overallPct}%<br>
+        Modules: Phishing · Password Hygiene · Data Handling · Incident Reporting · Client Confidentiality
+      </div>
+      <div class="cert-seal">
+        <div class="cert-seal-icon">🔐</div>
+        <div class="cert-seal-text">
+          <strong>RetailSolutions NA — Information Security Program</strong>
+          Security Awareness Training · Annual Certification
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:16px">
+      <button class="print-btn" onclick="window.print()">🖨 Print Certificate</button>
+      <button class="print-btn" style="background:var(--gray-700)" onclick="openLogForm()">📋 Log Completion in SharePoint</button>
+    </div>
+    <div style="background:var(--gray-50);border:1px solid var(--border);border-radius:10px;padding:16px 20px;max-width:560px;margin:0 auto;font-size:13px;color:var(--muted);line-height:1.7;text-align:left;">
+      <strong style="color:var(--text);display:block;margin-bottom:6px;">📌 How to log your completion</strong>
+      Click <strong>Log Completion in SharePoint</strong> above. A pre-filled form will open in a new tab with all your scores already entered. Review the details, then click <strong>Save</strong> in SharePoint to submit your record to the Security Official.
+    </div>
+  </div>`;
+}
+
+// ── UTILS ──
+function openLogForm() {
+  const scores = state.scores || {};
+  const totalQ = Object.values(scores).reduce((a,b) => a + b.total, 0);
+  const totalC = Object.values(scores).reduce((a,b) => a + b.correct, 0);
+  const overallPct = totalQ > 0 ? Math.round((totalC/totalQ)*100) : 0;
+  const url = buildSharePointFormUrl(scores, overallPct);
+  window.open(url, '_blank');
+}
+
+function escHtml(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+renderAll();
+</script>
+</body>
+</html>
